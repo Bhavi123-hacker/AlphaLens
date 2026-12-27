@@ -37,8 +37,11 @@ def classify_market_regime(
     cross_sectional_returns: list[float] | None = None,
 ) -> RegimeState:
     """Classify market regime based on benchmark price action and market breadth."""
-    if len(benchmark_candles) < 20:
-        latest_session = benchmark_candles[-1]["session"] if benchmark_candles else "UNKNOWN"
+    valid_candles = [
+        c for c in benchmark_candles if isinstance(c, dict) and c.get("close") is not None
+    ]
+    if len(valid_candles) < 20:
+        latest_session = valid_candles[-1]["session"] if valid_candles else "UNKNOWN"
         return RegimeState(
             session=latest_session,
             regime=MarketRegime.LOW_VOL_RANGE,
@@ -49,8 +52,8 @@ def classify_market_regime(
             recommended_equity_exposure=0.5,
         )
 
-    closes = np.array([float(c["close"]) for c in benchmark_candles], dtype=np.float64)
-    session = str(benchmark_candles[-1]["session"])
+    closes = np.array([float(c["close"]) for c in valid_candles], dtype=np.float64)
+    session = str(valid_candles[-1]["session"])
 
     # 1. Trend Score: 20-day SMA distance & 5-day slope
     sma_20 = float(np.mean(closes[-20:]))

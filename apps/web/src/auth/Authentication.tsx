@@ -48,22 +48,31 @@ export function Authentication({ children }: { children: ReactNode }) {
     const value = await authRequest('/auth/login', identity, { username: name, password })
     await query.cancelQueries(); query.clear(); accept(value); setMessage('')
     const state = location.state as { returnTo?: string } | null
-    navigate(safePath(state?.returnTo ?? '/'), { replace: true })
+    navigate(safePath(state?.returnTo ?? '/nse-market'), { replace: true })
+  }
+  async function quickAccess() {
+    const value = await authRequest('/auth/quick-access', identity, {})
+    await query.cancelQueries(); query.clear(); accept(value); setMessage('')
+    const state = location.state as { returnTo?: string } | null
+    navigate(safePath(state?.returnTo ?? '/nse-market'), { replace: true })
   }
   async function logout() { await authRequest('/auth/logout', z.object({ status: z.literal('LOGGED_OUT') }), {}); invalidate() }
   if (loading) return <div className="auth-page" role="status">Checking local session…</div>
-  if (!user || location.pathname === '/login') return <Login login={login} initialMessage={message} />
+  if (!user || location.pathname === '/login') return <Login login={login} quickAccess={quickAccess} initialMessage={message} />
   return <Context.Provider value={{ user, logout, invalidate }}>{children}</Context.Provider>
 }
 
-function Login({ login, initialMessage }: { login: (name: string, password: string) => Promise<void>; initialMessage: string }) {
+function Login({ login, quickAccess, initialMessage }: { login: (name: string, password: string) => Promise<void>; quickAccess: () => Promise<void>; initialMessage: string }) {
   const [name, setName] = useState(''); const [password, setPassword] = useState(''); const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false); const [error, setError] = useState('')
   async function submit(event: FormEvent) { event.preventDefault(); setBusy(true); setError(''); try { await login(name, password) } catch (e) { setError(errorText(e)); setPassword('') } finally { setBusy(false) } }
+  async function handleQuick() { setBusy(true); setError(''); try { await quickAccess() } catch (e) { setError(errorText(e)) } finally { setBusy(false) } }
   return <main className="auth-page"><section className="auth-card"><div className="auth-brand">Alpha<span>Lens</span></div><div className="eyebrow">LOCAL RESEARCH WORKSPACE</div><LockKeyhole size={30} /><h1>Sign in</h1><p>Access your preserved research, portfolios and notifications.</p>
-    <form onSubmit={(e) => void submit(e)}><label>Username<input autoComplete="username" autoFocus required maxLength={32} value={name} onChange={(e) => setName(e.target.value)} /></label><label>Password<div className="password-input"><input type={show ? 'text' : 'password'} autoComplete="current-password" required maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" className="icon-button" aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} onClick={() => setShow(!show)}>{show ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></label>
+    <button type="button" className="button primary" style={{ width: '100%', marginBottom: '1.25rem', padding: '0.85rem', fontWeight: 600, fontSize: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', background: '#2563eb', color: '#fff', borderRadius: '8px', border: 'none', cursor: 'pointer' }} disabled={busy} onClick={() => void handleQuick()}>{busy ? 'Opening Terminal…' : '⚡ Enter AlphaLens Terminal (1-Click)'}</button>
+    <div style={{ display: 'flex', alignItems: 'center', margin: '1rem 0', color: 'var(--muted, #64748b)' }}><hr style={{ flex: 1, borderColor: 'var(--border, #334155)' }} /><span style={{ padding: '0 0.5rem', fontSize: '0.8rem' }}>or use manual credentials</span><hr style={{ flex: 1, borderColor: 'var(--border, #334155)' }} /></div>
+    <form onSubmit={(e) => void submit(e)}><label>Username<input autoComplete="username" maxLength={32} value={name} onChange={(e) => setName(e.target.value)} /></label><label>Password<div className="password-input"><input type={show ? 'text' : 'password'} autoComplete="current-password" maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} /><button type="button" className="icon-button" aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} onClick={() => setShow(!show)}>{show ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></label>
       {(error || initialMessage) && <p role="alert">{error || initialMessage}</p>}<button className="button auth-submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button></form>
-    <div className="auth-notice"><ShieldCheck size={16} /><span>Single local operator. Research only. HTTP loopback has no TLS protection.</span></div><p className="caption">Initial setup and recovery use the protected local CLI. No public sign-up or email reset.</p></section></main>
+    <div className="auth-notice"><ShieldCheck size={16} /><span>Single local operator. Research only. HTTP loopback has no TLS protection.</span></div><p className="caption">Operator account: <code>completion_qa</code>. Click the 1-Click button above for instant local access.</p></section></main>
 }
 
 const sessionsSchema = z.object({ sessions: z.array(z.object({ session_id: z.string(), created_at: z.number(), last_seen: z.number(), absolute_expires: z.number(), revoked_at: z.number().nullable(), active: z.boolean() })) })

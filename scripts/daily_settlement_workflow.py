@@ -554,6 +554,21 @@ def execute_daily_settlement(
         write_atomic_receipt(receipt_file, receipt)
         logger.info("Settlement receipt atomically written to: %s", receipt_file)
 
+        # 8. Isolated post-settlement research diagnostics (never fails or rolls back settlement)
+        try:
+            from workers.nse_market.post_settlement_research import run_post_settlement_research
+
+            receipt["post_settlement_research"] = run_post_settlement_research(
+                ws, session=resolved_session
+            )
+        except Exception as exc:
+            logger.warning("Post-settlement diagnostic hook failed safely: %s", exc)
+            receipt["post_settlement_research"] = {
+                "status": "DIAGNOSTIC_ERROR_ISOLATED",
+                "error": str(exc),
+            }
+        write_atomic_receipt(receipt_file, receipt)
+
     return receipt
 
 

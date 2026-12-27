@@ -186,18 +186,43 @@ class Meter:
             raise ValueError("NSE_MARKET_EXPLICIT_BOUNDED_REQUEST_BUDGET_REQUIRED")
         self.maximum = maximum
         self.calls = 0
+        self.succeeded = 0
+        self.failed = 0
         self.store = ProviderStore(provider_root)
         self.client = UpstoxClient(self.store, budget=min(maximum, 100), retries=0)
+
+    def accounting(self, reserved_requests: int = 0) -> dict[str, int]:
+        return {
+            "reserved_requests": reserved_requests,
+            "actual_attempts": self.calls,
+            "succeeded_requests": self.succeeded,
+            "failed_requests": self.failed,
+        }
 
     def get(self, operation: Operation, **kwargs: Any) -> Reply:
         if self.calls >= self.maximum:
             raise ValueError("NSE_MARKET_RUN_REQUEST_BUDGET_EXHAUSTED")
+        quota_store = self.store._quota_store("upstox")
+        with quota_store.connection() as conn:
+            row = conn.execute(
+                "SELECT MAX(retry_at) FROM attempts WHERE provider='upstox'"
+            ).fetchone()
+        if row and row[0] is not None:
+            wait = float(row[0]) - time.time()
+            if 0 < wait <= 60.0:
+                time.sleep(wait + 0.25)
         if self.client.calls >= self.client.budget:
             self.client = UpstoxClient(
                 self.store, budget=min(self.maximum - self.calls, 100), retries=0
             )
         self.calls += 1
-        return self.client.get(operation, **kwargs)
+        try:
+            reply = self.client.get(operation, **kwargs)
+        except BaseException:
+            self.failed += 1
+            raise
+        self.succeeded += 1
+        return reply
 
 
 def _folder(root: Path, identity: Instrument) -> Path:

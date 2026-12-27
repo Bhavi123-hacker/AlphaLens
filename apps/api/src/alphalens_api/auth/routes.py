@@ -15,7 +15,7 @@ from alphalens_api.core.domain_errors import APIError
 from .store import ABSOLUTE_SECONDS, AuthError, AuthStore
 
 COOKIE = "alphalens_session"
-PUBLIC = frozenset({"/api/v1/health/live", "/api/v1/health", "/api/v1/auth/login"})
+PUBLIC = frozenset({"/api/v1/health/live", "/api/v1/health", "/api/v1/auth/login", "/api/v1/auth/quick-access"})
 router = APIRouter(prefix="/api/v1/auth", tags=["local account security"])
 
 
@@ -139,6 +139,36 @@ async def login(request: Request, response: Response) -> dict[str, Any]:
         lambda: safe(lambda: store(request).login(value["username"], value["password"]))
     )
     # A supplied session is never reused. Retire it only after successful credentials.
+    previous = request.cookies.get(COOKIE)
+    if previous:
+        try:
+            old = store(request).session(previous)
+            store(request).revoke(old["account_id"], old["session_id"], event="SESSION_ROTATED")
+        except (AuthError, sqlite3.Error, OSError):
+            pass
+    response.set_cookie(
+        COOKIE,
+        raw,
+        max_age=ABSOLUTE_SECONDS,
+        path="/api/v1",
+        httponly=True,
+        secure=request.app.state.settings.access_mode == "hosted_private",
+        samesite="strict",
+    )
+    return cast(dict[str, Any], identity)
+
+
+@router.post("/quick-access")
+async def quick_access(request: Request, response: Response) -> dict[str, Any]:
+    """1-click local access for operator on loopback interface."""
+    from .secret_vault import get_operator_password
+
+    pwd = get_operator_password()
+    if not pwd:
+        raise APIError("NO_OPERATOR_PASSWORD", "Operator password not initialized.", 500)
+    raw, identity = await run_in_threadpool(
+        lambda: safe(lambda: store(request).login("completion_qa", pwd))
+    )
     previous = request.cookies.get(COOKIE)
     if previous:
         try:

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from datetime import date, timedelta
 from typing import Any
 
 import numpy as np
+import pytest
 from workers.nse_market.multi_model_engine import (
     extract_features_and_targets,
     generate_prospective_rankings,
@@ -85,9 +87,7 @@ def test_multi_model_training_and_rankings() -> None:
             low_p = min(price, open_p) * 0.99
             candles.append(
                 {
-                    "session": f"2026-06-{i + 1:02d}"
-                    if i < 30
-                    else (f"2026-07-{i - 29:02d}" if i < 60 else f"2026-08-{i - 59:02d}"),
+                    "session": (date(2026, 6, 1) + timedelta(days=i)).isoformat(),
                     "open": round(open_p, 2),
                     "high": round(high_p, 2),
                     "low": round(low_p, 2),
@@ -124,3 +124,15 @@ def test_multi_model_training_and_rankings() -> None:
     # Verify descending sort order on expected returns
     rets = [item["expected_return"] for item in h5["top_5"]]
     assert rets == sorted(rets, reverse=True)
+
+
+@pytest.mark.parametrize("bad_session", ["2026-08-35", "not-a-date", "2026-13-01"])
+def test_malformed_as_of_session_rejected(bad_session: str) -> None:
+    """Malformed production dates must raise ValueError rather than silently defaulting to staleness_days=0."""
+    histories = _generate_synthetic_history(n_sessions=60)
+    samples, _ = extract_features_and_targets(histories)
+    for s in samples:
+        if s["session"] == "2026-09-30":
+            s["session"] = bad_session
+    with pytest.raises(ValueError, match=r"Invalid isoformat|day is out of range|month must be"):
+        generate_prospective_rankings(samples, {}, as_of_session=bad_session)

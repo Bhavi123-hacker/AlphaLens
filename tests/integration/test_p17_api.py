@@ -275,7 +275,7 @@ def test_openapi_contract_has_unique_operations_and_valid_references(evidence: S
     assert all(
         set(methods) == {"get"}
         for path, methods in schema["paths"].items()
-        if not path.startswith("/api/v1/auth")
+        if not path.startswith("/api/v1/auth") and path != "/api/v1/nse-market/pipeline/run"
     )
 
     def verify(node: Any) -> None:

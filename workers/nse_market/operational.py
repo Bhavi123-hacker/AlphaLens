@@ -230,12 +230,93 @@ def readiness(config: Config) -> dict[str, Any]:
     }
 
 
+def _meter_accounting(
+    meter: Any, reserved_requests: int, *, fallback_calls: int = 0
+) -> tuple[int, dict[str, int]]:
+    """Read request accounting from Meter; tolerates stub meters in isolated tests."""
+    if meter is None:
+        return 0, {
+            "reserved_requests": 0,
+            "actual_attempts": 0,
+            "succeeded_requests": 0,
+            "failed_requests": 0,
+        }
+    raw_calls = getattr(meter, "calls", None)
+    if isinstance(raw_calls, int) and hasattr(meter, "accounting"):
+        if raw_calls > 0 or fallback_calls == 0:
+            return raw_calls, meter.accounting(reserved_requests)
+    return fallback_calls, {
+        "reserved_requests": reserved_requests,
+        "actual_attempts": fallback_calls,
+        "succeeded_requests": fallback_calls,
+        "failed_requests": 0,
+    }
+
+
 def run(
     config: Config, *, session: date | None = None, collect: bool = False, scheduled: bool = False
 ) -> dict[str, Any]:
     initialize(config.root)
     with Store(private_path(config.root, "operational-control")).lock():
         return _run(config, session, collect=collect, scheduled=scheduled)
+
+
+PREFLIGHT_CLOCK_MAX_ATTEMPTS = 3
+PREFLIGHT_CLOCK_RETRY_SLEEP_SECONDS = 32.0
+PREFLIGHT_CLOCK_DEADLINE_SECONDS = 90.0
+_TRANSIENT_CLOCK_REASONS = frozenset(
+    {
+        "NTP_PACKET_REJECTED",
+        "NTP_TRANSPORT_TIMEOUT",
+        "NTP_DNS_RESOLUTION_FAILED",
+        "NTP_TRANSPORT_OS_ERROR",
+        "NTP_PROBE_DEADLINE_EXCEEDED",
+        "NTP_THREE_VALID_SAMPLES_REQUIRED",
+    }
+)
+
+
+def _guard_with_bounded_retry(
+    *,
+    allow_retry: bool,
+    max_attempts: int = PREFLIGHT_CLOCK_MAX_ATTEMPTS,
+    retry_sleep_seconds: float = PREFLIGHT_CLOCK_RETRY_SLEEP_SECONDS,
+    deadline_seconds: float = PREFLIGHT_CLOCK_DEADLINE_SECONDS,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Bounded preflight retry for transient post-wake NTP readiness failures.
+
+    Never weakens clock limits, never substitutes local OS time, and never retries
+    genuine source disagreement, offset violations, or clock discontinuities.
+    """
+    started_mono = time.monotonic()
+    retry_reasons: list[str] = []
+    limit = max_attempts if allow_retry else 1
+    for attempt in range(1, limit + 1):
+        try:
+            clock = guard()
+            return clock, {
+                "attempts": attempt,
+                "max_attempts": limit,
+                "retry_reasons": retry_reasons,
+                "deadline_seconds": deadline_seconds,
+                "outcome": "AGREED",
+            }
+        except ClockGateError as exc:
+            reason = str((getattr(exc, "evidence", None) or {}).get("context", {}).get("reason") or "")
+            retryable = (
+                allow_retry
+                and str(exc) == "DAILY_INDEPENDENT_CLOCK_UNAVAILABLE"
+                and reason in _TRANSIENT_CLOCK_REASONS
+            )
+            elapsed = time.monotonic() - started_mono
+            remaining = deadline_seconds - elapsed
+            if not retryable or attempt >= limit or remaining <= 0:
+                raise
+            retry_reasons.append(reason)
+            sleep_for = min(retry_sleep_seconds, remaining)
+            if sleep_for > 0:
+                time.sleep(sleep_for)
+    raise AssertionError("unreachable")
 
 
 def _run(config: Config, session: date | None, *, collect: bool, scheduled: bool) -> dict[str, Any]:
@@ -256,14 +337,16 @@ def _run(config: Config, session: date | None, *, collect: bool, scheduled: bool
         "worker_parent_pid": os.getppid(),
         "launch_id": diagnostics.launch_id(),
     }
+    meter: engine.Meter | None = None
     try:
         engine._checked(runs / (identifier + ".attempt.json"), result)
         diagnostics.emit(config.root, result["launch_id"], "WORKER_STARTED", run_id=identifier)
         result["stage"] = "PREFLIGHT"
         evidence = policy(config)
         result["policy"] = evidence
-        clock = guard()
+        clock, clock_retry_meta = _guard_with_bounded_retry(allow_retry=(collect or scheduled))
         result["clock"] = clock
+        result["clock_preflight_retries"] = clock_retry_meta
         if session is not None and session > date.fromisoformat(clock["session_date"]):
             raise ValueError("EXPANDED_FUTURE_SESSION_REJECTED")
         if scheduled:
@@ -345,16 +428,24 @@ def _run(config: Config, session: date | None, *, collect: bool, scheduled: bool
             clock_evidence=clock,
             identity_overrides=identity_overrides,
         )
+        actual_calls = outcome.get("api_calls", 0)
+        reserved = config.max_requests_per_run if (collect or scheduled) else 0
+        _, acct = _meter_accounting(meter, reserved, fallback_calls=actual_calls)
         result.update(
             state=outcome["state"],
             outcome=outcome,
-            source_requests_last_run=outcome.get("api_calls", 0),
+            source_requests_last_run=actual_calls,
+            request_accounting=acct,
             automatic_acquisition_enabled=scheduled,
         )
     except KeyboardInterrupt:
+        reserved = config.max_requests_per_run if meter is not None else 0
+        calls, acct = _meter_accounting(meter, reserved)
         result.update(
             state="INTERRUPTED",
             error_code="CONTROL_INTERRUPT_OBSERVED",
+            source_requests_last_run=calls,
+            request_accounting=acct,
             completed_at=datetime.now(UTC).isoformat(),
         )
         diagnostics.emit(
@@ -374,8 +465,12 @@ def _run(config: Config, session: date | None, *, collect: bool, scheduled: bool
         if isinstance(exc, ClockGateError):
             result["clock_failure"] = exc.evidence
         reason = str(exc)
+        reserved = config.max_requests_per_run if meter is not None else 0
+        calls, acct = _meter_accounting(meter, reserved)
         result.update(
             state="FAILED",
+            source_requests_last_run=calls,
+            request_accounting=acct,
             error_code=reason
             if re.fullmatch(r"[A-Z0-9_]+", reason)
             else "EXPANDED_OPERATIONAL_STAGE_FAILED",

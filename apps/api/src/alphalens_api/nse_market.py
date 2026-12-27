@@ -799,6 +799,81 @@ def stock_research(
         raise _error() from None
 
 
+def _verified_recommendation_reference(
+    key: str, results_path: Path | None = None
+) -> dict[str, Any] | None:
+    """Validate and convert an ensemble recommendation into a dated price reference."""
+    import json
+
+    path = results_path or (
+        Path(__file__).resolve().parents[4] / "docs" / "ml" / "multi_model_execution_results.json"
+    )
+    if not path.exists():
+        return None
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    generated_at = doc.get("generated_at")
+    if not isinstance(generated_at, str):
+        raise ValueError("RECOMMENDATION_TIMESTAMP_INVALID")
+    gen_dt = datetime.fromisoformat(generated_at)
+    now = datetime.now(UTC)
+    if gen_dt.utcoffset() is None or gen_dt > now:
+        raise ValueError("RECOMMENDATION_FUTURE_OR_NAIVE_TIMESTAMP")
+
+    rankings = doc.get("rankings") or {}
+    match = None
+    for h_key in ("Horizon_5", "Horizon_10", "Horizon_20", "Horizon_1"):
+        bucket = rankings.get(h_key) or {}
+        for item in bucket.get("top_20", []):
+            if isinstance(item, dict) and item.get("instrument_key") == key:
+                match = item
+                break
+        if match is not None:
+            break
+    if match is None:
+        return None
+
+    if match.get("recommendation_state") == "INSUFFICIENT DATA":
+        raise ValueError("INSUFFICIENT_RECOMMENDATION_DATA")
+    symbol = match.get("symbol")
+    session_str = match.get("session")
+    if not isinstance(symbol, str) or not symbol or not isinstance(session_str, str):
+        raise ValueError("RECOMMENDATION_IDENTITY_OR_SESSION_INVALID")
+    obs_date = date.fromisoformat(session_str)
+    today_ist = now.astimezone(ZoneInfo("Asia/Kolkata")).date()
+    age = (today_ist - obs_date).days
+    if age < 0:
+        raise ValueError("NSE_RESEARCH_FUTURE_OBSERVATION_OR_INFERENCE")
+    if age > 7:
+        raise ValueError("STALE_SCENARIO_REFERENCE_REJECTED")
+
+    ref_price = match.get("entry_reference") if match.get("entry_reference") is not None else match.get("latest_close")
+    stop_loss = match.get("stop_loss")
+    target_1 = match.get("target_1")
+    risk_cls = match.get("risk_classification")
+    for val, err in (
+        (ref_price, "RECOMMENDATION_REFERENCE_PRICE_INVALID"),
+        (stop_loss, "RECOMMENDATION_STOP_LOSS_INVALID"),
+        (target_1, "RECOMMENDATION_TARGET_INVALID"),
+    ):
+        if type(val) not in {int, float} or not math.isfinite(float(val)) or float(val) <= 0:
+            raise ValueError(err)
+    if float(stop_loss) >= float(ref_price):
+        raise ValueError("RECOMMENDATION_STOP_LOSS_INVALID")
+    if float(target_1) <= float(ref_price):
+        raise ValueError("RECOMMENDATION_TARGET_INVALID")
+    if risk_cls not in {"LOW", "MODERATE", "ELEVATED", "HIGH"}:
+        raise ValueError("RECOMMENDATION_RISK_CLASSIFICATION_INVALID")
+
+    return {
+        "observed_price": str(ref_price),
+        "session": session_str,
+        "source": "UPSTOX_OFFICIAL_HISTORICAL_CANDLES",
+        "observation_age_days": age,
+        "recommendation_state": match.get("recommendation_state"),
+        "horizon_sessions": match.get("horizon_sessions"),
+    }
+
+
 @router.get("/position-scenario")
 def position_scenario(
     service: Research,
@@ -813,9 +888,12 @@ def position_scenario(
     def calculate() -> dict[str, Any]:
         data = _read(service)
         row = next((item for item in data.get("candidates", []) if item["key"] == key), None)
-        if row is None:
+        if row is not None:
+            verified = _candidate(row)
+        else:
+            verified = _verified_recommendation_reference(key)
+        if verified is None:
             raise ValueError("COMPATIBLE_DATED_PRICE_REFERENCE_REQUIRED")
-        verified = _candidate(row)
         if verified["observation_age_days"] > 7:
             raise ValueError("STALE_SCENARIO_REFERENCE_REJECTED")
         result = research_sizing.calculate(
@@ -884,7 +962,17 @@ def model_rankings_route(
         import json
         data = json.loads(results_path.read_text(encoding="utf-8"))
         h_key = f"Horizon_{horizon}"
-        return _envelope(data.get("rankings", {}).get(h_key, {}), service)
+        payload = dict(data.get("rankings", {}).get(h_key, {}))
+        as_of_raw = payload.get("as_of_session")
+        if as_of_raw:
+            try:
+                today_ist = datetime.now(UTC).astimezone(ZoneInfo("Asia/Kolkata")).date()
+                staleness_days = max(0, (today_ist - date.fromisoformat(str(as_of_raw))).days)
+                payload["staleness_days"] = staleness_days
+                payload["is_stale"] = staleness_days > 7
+            except ValueError:
+                payload["is_stale"] = True
+        return _envelope(payload, service)
     return _envelope({}, service)
 
 
@@ -919,5 +1007,31 @@ def trigger_daily_pipeline_route(
             "status": "PIPELINE_ERROR",
             "error": str(exc),
         }, service)
+
+
+@router.get("/forward-performance")
+def forward_performance_route(service: Research) -> Envelope[JsonValue]:
+    """Retrieve daily forward recommendation performance evaluation report."""
+    import json
+
+    repo = Path(__file__).resolve().parents[4]
+    eval_path = repo / "docs" / "ml" / "forward_tracking" / "evaluations" / "latest.json"
+    if eval_path.exists():
+        data = json.loads(eval_path.read_text(encoding="utf-8"))
+        return _envelope(data, service)
+    return _envelope({"status": "NO_EVALUATION_AVAILABLE", "horizons": {}}, service)
+
+
+@router.get("/xai-failure-analysis")
+def xai_failure_analysis_route(service: Research) -> Envelope[JsonValue]:
+    """Retrieve Explainable AI (XAI) and prediction failure diagnosis report."""
+    import json
+
+    repo = Path(__file__).resolve().parents[4]
+    xai_path = repo / "docs" / "ml" / "xai_failure_analysis" / "latest.json"
+    if xai_path.exists():
+        data = json.loads(xai_path.read_text(encoding="utf-8"))
+        return _envelope(data, service)
+    return _envelope({"status": "NO_XAI_ANALYSIS_AVAILABLE", "horizons": {}}, service)
 
 

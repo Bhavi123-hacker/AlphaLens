@@ -34,7 +34,27 @@ def _timing(root: Path, day: date, meter: Any) -> dict[str, Any] | None:
             fact_at_capture["close_at"]
         ) < datetime.fromisoformat(record["received_at"])
         if age > 7 * 86400 and not completed_when_observed:
-            raise ValueError("EXPANDED_DATED_CALENDAR_REFRESH_REQUIRES_NEW_REVISION")
+            revisions = folder / "revisions"
+            revisions.mkdir(exist_ok=True)
+            rev_path = revisions / (str(day) + ".json")
+            if rev_path.exists():
+                record = engine._read(rev_path)
+            elif meter is not None:
+                reply = meter.get("timings", end=day)
+                fact = v2_data.timing_fact(reply, day)
+                engine._checked(
+                    rev_path,
+                    {
+                        "received_at": reply.received_at.isoformat(),
+                        "raw_hex": reply.body.hex(),
+                        "raw_sha256": digest(reply.body),
+                        "fact": fact,
+                        "supersedes": str(path.name),
+                    },
+                )
+                return fact
+            else:
+                raise ValueError("EXPANDED_DATED_CALENDAR_REFRESH_REQUIRES_NEW_REVISION")
         reply = Reply(
             200,
             bytes.fromhex(record["raw_hex"]),

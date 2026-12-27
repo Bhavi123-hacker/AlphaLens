@@ -540,12 +540,64 @@ def _train_and_evaluate_all_models_impl(
     }
 
 
+def _risk_classification(vol_daily: float) -> str:
+    ann_vol = vol_daily * math.sqrt(252.0)
+    if ann_vol < 0.20:
+        return "LOW"
+    if ann_vol < 0.35:
+        return "MODERATE"
+    if ann_vol < 0.50:
+        return "ELEVATED"
+    return "HIGH"
+
+
+def _top_feature_explanations(
+    x_row: np.ndarray,
+    means: np.ndarray,
+    stds: np.ndarray,
+    ridge_model: Any,
+    feature_names: list[str],
+) -> list[dict[str, Any]]:
+    """Compute top 3 contributing features using standardized Ridge weights."""
+    z_scores = (x_row - means) / np.maximum(stds, 1e-6)
+    coefs = None
+    if ridge_model is not None and hasattr(ridge_model, "named_steps"):
+        reg = ridge_model.named_steps.get("ridge")
+        if reg is not None and hasattr(reg, "coef_"):
+            coefs = np.asarray(reg.coef_, dtype=np.float64)
+    if coefs is None or len(coefs) != len(feature_names):
+        coefs = np.ones(len(feature_names), dtype=np.float64) * 0.001
+
+    impacts = z_scores * coefs
+    ranked_idx = sorted(range(len(feature_names)), key=lambda idx: abs(float(impacts[idx])), reverse=True)[:3]
+    out: list[dict[str, Any]] = []
+    for idx in ranked_idx:
+        impact_bps = round(float(impacts[idx]) * 10000.0, 2)
+        out.append(
+            {
+                "feature": feature_names[idx],
+                "value": round(float(x_row[idx]), 4),
+                "impact_bps": impact_bps,
+                "direction": "BULLISH" if impact_bps >= 0 else "BEARISH",
+            }
+        )
+    return out
+
+
 def generate_prospective_rankings(
     samples: list[dict[str, Any]],
     trained_models: dict[str, Any],
     as_of_session: str = "2026-11-02",
+    histories: dict[str, list[dict[str, Any]]] | None = None,
+    feature_names: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Generate prospective predictions and Top 5/10/20 rankings for as_of_session."""
+    """Generate ensemble, cost-aware, regime-adjusted Top 5/10/20 recommendations."""
+    from datetime import date
+    from zoneinfo import ZoneInfo
+
+    from workers.nse_market import market_regime
+    from workers.nse_market.order_cost_model import IndianEquityCostEngine
+
     latest_samples = [s for s in samples if s["session"] == as_of_session]
     if not latest_samples:
         latest_session = max(s["session"] for s in samples)
@@ -554,44 +606,211 @@ def generate_prospective_rankings(
         as_of_session = latest_session
 
     print(
-        f"\n[*] Generating prospective predictions for {len(latest_samples)} "
+        f"\n[*] Generating ensemble cost-aware predictions for {len(latest_samples)} "
         f"securities as of {as_of_session}..."
     )
+    f_names = feature_names or [
+        "price_return_1",
+        "price_return_5",
+        "price_return_10",
+        "price_return_20",
+        "volatility_20",
+        "ma_dist_20",
+        "rsi_14",
+        "atr_14_rel",
+        "intraday_return",
+        "hl_range",
+        "volume_ratio_20",
+        "momentum_ratio",
+    ]
     x_latest = np.array([s["features"] for s in latest_samples], dtype=np.float64)
+    feat_means = np.mean(x_latest, axis=0)
+    feat_stds = np.std(x_latest, axis=0)
+
+    regime_info = {
+        "session": as_of_session,
+        "regime": "LOW_VOL_RANGE",
+        "trend_score": 0.0,
+        "volatility_percentile": 50.0,
+        "breadth_ratio": 0.5,
+        "confidence": 0.5,
+        "recommended_equity_exposure": 0.6,
+    }
+    if histories:
+        bench_candles = histories.get("NSE_INDEX|Nifty 50") or next(iter(histories.values()), [])
+        cross_rets = [float(s["features"][0]) for s in latest_samples if math.isfinite(s["features"][0])]
+        r_state = market_regime.classify_market_regime(bench_candles, cross_sectional_returns=cross_rets)
+        regime_info = {
+            "session": r_state.session,
+            "regime": r_state.regime.value,
+            "trend_score": r_state.trend_score,
+            "volatility_percentile": r_state.volatility_percentile,
+            "breadth_ratio": r_state.breadth_ratio,
+            "confidence": r_state.confidence,
+            "recommended_equity_exposure": r_state.recommended_equity_exposure,
+        }
+
+    today_ist = datetime.now(UTC).astimezone(ZoneInfo("Asia/Kolkata")).date()
+    staleness_days = max(0, (today_ist - date.fromisoformat(as_of_session)).days)
+    is_stale = staleness_days > 7
+
+    cost_engine = IndianEquityCostEngine()
+    vol_idx = f_names.index("volatility_20") if "volatility_20" in f_names else 4
+    atr_idx = f_names.index("atr_14_rel") if "atr_14_rel" in f_names else 7
 
     rankings_by_horizon: dict[str, Any] = {}
 
     for h in [1, 5, 10, 20]:
-        clf_model = trained_models.get(f"HistGB_Classifier_H{h}")
-        reg_model = trained_models.get(f"HistGB_Regressor_H{h}")
+        clf_hgb = trained_models.get(f"HistGB_Classifier_H{h}")
+        clf_rf = trained_models.get(f"RandomForest_H{h}")
+        clf_lr = trained_models.get(f"LogisticRegression_H{h}")
+        reg_hgb = trained_models.get(f"HistGB_Regressor_H{h}")
+        reg_ridge = trained_models.get(f"Ridge_Regressor_H{h}")
 
-        if clf_model is None or reg_model is None:
+        if clf_hgb is None or reg_hgb is None:
             continue
 
-        probs = _safe_predict_proba(clf_model, x_latest)
-        expected_returns = reg_model.predict(x_latest)
+        p_hgb = _safe_predict_proba(clf_hgb, x_latest)
+        p_rf = _safe_predict_proba(clf_rf, x_latest) if clf_rf is not None else p_hgb
+        p_lr = _safe_predict_proba(clf_lr, x_latest) if clf_lr is not None else p_hgb
+
+        r_hgb = reg_hgb.predict(x_latest)
+        r_ridge = reg_ridge.predict(x_latest) if reg_ridge is not None else r_hgb
 
         scores_list = []
-        for s, prob, exp_ret in zip(latest_samples, probs, expected_returns, strict=True):
+        for idx, s in enumerate(latest_samples):
+            x_row = x_latest[idx]
+            close = float(s["close"])
+            if not np.all(np.isfinite(x_row)) or close <= 0:
+                scores_list.append(
+                    {
+                        "instrument_key": s["key"],
+                        "symbol": s["key"].split("|")[-1],
+                        "session": as_of_session,
+                        "horizon_sessions": h,
+                        "latest_close": close,
+                        "recommendation_state": "INSUFFICIENT DATA",
+                        "gate_reason": "NONFINITE_FEATURES_OR_INVALID_PRICE",
+                        "direction_probability": 0.0,
+                        "net_positive_probability": 0.0,
+                        "expected_return": 0.0,
+                        "net_expected_return": 0.0,
+                        "expected_return_pct": "0.00%",
+                        "net_expected_return_pct": "0.00%",
+                        "risk_adjusted_net_score": -999.0,
+                        "model_agreement": 0.0,
+                        "models_agreeing": "0/5",
+                        "market_regime": regime_info["regime"],
+                        "volatility_daily": 0.0,
+                        "annualized_volatility_pct": 0.0,
+                        "risk_classification": "HIGH",
+                        "entry_reference": close,
+                        "stop_loss": close,
+                        "target_1": close,
+                        "target_2": close,
+                        "risk_reward_ratio": 0.0,
+                        "roundtrip_cost_bps": 0.0,
+                        "explanations": [],
+                    }
+                )
+                continue
+
+            probs = [float(p_hgb[idx]), float(p_rf[idx]), float(p_lr[idx])]
+            rets = [float(r_hgb[idx]), float(r_ridge[idx])]
+            ens_prob = float(np.mean(probs))
+            gross_ret = float(np.mean(rets))
+
+            bullish_votes = sum(p >= 0.5 for p in probs) + sum(r > 0 for r in rets)
+            agreement = bullish_votes / 5.0
+
+            qty = max(1, int(50000.0 / max(close, 1.0)))
+            rt = cost_engine.calculate_roundtrip(s["key"], close, close, qty)
+            cost_bps = float(rt["roundtrip_friction_bps"])
+            cost_pct = cost_bps / 10000.0
+            net_ret = gross_ret - cost_pct
+
+            vol_daily = max(float(x_row[vol_idx]), 0.005)
+            ann_vol_pct = round(vol_daily * math.sqrt(252.0) * 100.0, 2)
+            risk_cls = _risk_classification(vol_daily)
+
+            vol_h = max(vol_daily * math.sqrt(float(h)), 0.005)
+            cost_hurdle_shift = min(0.25, (cost_pct / vol_h) * 0.15)
+            net_pos_prob = max(0.01, min(0.99, ens_prob - cost_hurdle_shift))
+
+            exposure = float(regime_info["recommended_equity_exposure"])
+            risk_adj_score = (net_ret * agreement * exposure) / max(vol_daily, 0.01)
+
+            atr_rel = max(float(x_row[atr_idx]), 0.01)
+            atr_abs = close * atr_rel
+            entry_ref = round(close, 2)
+            stop_loss = round(max(0.01, close - 1.5 * atr_abs), 2)
+            target_1 = round(close + 2.25 * atr_abs, 2)
+            target_2 = round(close + 3.75 * atr_abs, 2)
+
+            gate_reason = None
+            if is_stale:
+                state = "WATCH" if (net_ret > 0 and ens_prob >= 0.50) else "AVOID"
+                gate_reason = f"STALE_SESSION_DATA_{staleness_days}_DAYS_OLD"
+            elif net_ret > 0.005 and net_pos_prob >= 0.55 and agreement >= 0.60:
+                state = "BUY CANDIDATE"
+            elif net_ret > 0 and ens_prob >= 0.50:
+                state = "WATCH"
+                gate_reason = "CONFIDENCE_OR_NET_RETURN_BELOW_BUY_THRESHOLD"
+            else:
+                state = "AVOID"
+                gate_reason = "NEGATIVE_NET_EXPECTED_RETURN_OR_BEARISH_CONSENSUS"
+
+            explanations = _top_feature_explanations(
+                x_row, feat_means, feat_stds, reg_ridge, f_names
+            )
+
             scores_list.append(
                 {
                     "instrument_key": s["key"],
+                    "symbol": s["key"].split("|")[-1],
                     "session": as_of_session,
                     "horizon_sessions": h,
-                    "latest_close": s["close"],
-                    "direction_probability": round(float(prob), 4),
-                    "expected_return": round(float(exp_ret), 5),
-                    "expected_return_pct": f"{float(exp_ret) * 100:+.2f}%",
+                    "latest_close": round(close, 2),
+                    "recommendation_state": state,
+                    "gate_reason": gate_reason,
+                    "direction_probability": round(ens_prob, 4),
+                    "net_positive_probability": round(net_pos_prob, 4),
+                    "expected_return": round(gross_ret, 5),
+                    "net_expected_return": round(net_ret, 5),
+                    "expected_return_pct": f"{gross_ret * 100:+.2f}%",
+                    "net_expected_return_pct": f"{net_ret * 100:+.2f}%",
+                    "risk_adjusted_net_score": round(risk_adj_score, 4),
+                    "model_agreement": round(agreement, 2),
+                    "models_agreeing": f"{bullish_votes}/5",
+                    "market_regime": regime_info["regime"],
+                    "volatility_daily": round(vol_daily, 5),
+                    "annualized_volatility_pct": ann_vol_pct,
+                    "risk_classification": risk_cls,
+                    "entry_reference": entry_ref,
+                    "stop_loss": stop_loss,
+                    "target_1": target_1,
+                    "target_2": target_2,
+                    "risk_reward_ratio": 1.5,
+                    "roundtrip_cost_bps": round(cost_bps, 2),
+                    "explanations": explanations,
                 }
             )
 
-        # Sort by expected return descending
-        scores_list.sort(key=lambda item: item["expected_return"], reverse=True)
+        scores_list.sort(key=lambda item: item["risk_adjusted_net_score"], reverse=True)
 
         rankings_by_horizon[f"Horizon_{h}"] = {
             "horizon_sessions": h,
             "as_of_session": as_of_session,
+            "staleness_days": staleness_days,
+            "is_stale": is_stale,
+            "market_regime": regime_info,
             "total_scored_securities": len(scores_list),
+            "state_counts": {
+                "BUY CANDIDATE": sum(1 for x in scores_list if x["recommendation_state"] == "BUY CANDIDATE"),
+                "WATCH": sum(1 for x in scores_list if x["recommendation_state"] == "WATCH"),
+                "AVOID": sum(1 for x in scores_list if x["recommendation_state"] == "AVOID"),
+                "INSUFFICIENT DATA": sum(1 for x in scores_list if x["recommendation_state"] == "INSUFFICIENT DATA"),
+            },
             "top_5": scores_list[:5],
             "top_10": scores_list[:10],
             "top_20": scores_list[:20],
@@ -600,7 +819,7 @@ def generate_prospective_rankings(
     return rankings_by_horizon
 
 
-def run_pipeline() -> dict[str, Any]:
+def run_pipeline(as_of_session: str | None = None) -> dict[str, Any]:
     """Main execution orchestrating data loading, feature extraction, training, and rankings."""
     print("[*] Starting Multi-Model Multi-Horizon AlphaLens Execution...")
     mv_path = repo.parent / ".local-data" / "nse-market-expansion" / "market-view-latest.json"
@@ -614,16 +833,23 @@ def run_pipeline() -> dict[str, Any]:
     print(f"[+] Loaded {len(histories)} security histories from {meta['path']}.")
     samples, feature_names = extract_features_and_targets(histories)
 
+    target_session = as_of_session or mv_doc.get("latest_observed_session") or max(
+        (s["session"] for s in samples), default="2026-11-02"
+    )
     train_res = train_and_evaluate_all_models(samples, feature_names)
     rankings = generate_prospective_rankings(
-        samples, train_res["models"], as_of_session="2026-11-02"
+        samples,
+        train_res["models"],
+        as_of_session=target_session,
+        histories=histories,
+        feature_names=feature_names,
     )
 
     # Serialize complete execution results
     output_report = {
         "schema": "alphalens.multi_model_evaluation.v1",
         "generated_at": datetime.now(UTC).isoformat(),
-        "as_of_session": "2026-11-02",
+        "as_of_session": target_session,
         "metrics": train_res["metrics"],
         "rankings": rankings,
     }
