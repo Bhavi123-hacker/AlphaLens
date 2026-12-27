@@ -1,0 +1,2067 @@
+{
+  "dataset": {
+    "market_view_path": "D:\\al-research\\p28-worktree\\.local-data\\nse-market-expansion\\market-view-latest.json",
+    "total_samples": 46877,
+    "total_sessions": 100,
+    "session_start": "2026-07-06",
+    "session_end": "2026-12-07",
+    "test_start_session": "2026-10-14",
+    "test_sessions_count": 30,
+    "feature_names": [
+      "price_return_1",
+      "price_return_5",
+      "price_return_10",
+      "price_return_20",
+      "volatility_20",
+      "ma_dist_20",
+      "rsi_14",
+      "atr_14_rel",
+      "intraday_return",
+      "hl_range",
+      "volume_ratio_20",
+      "momentum_ratio"
+    ]
+  },
+  "models_oos": [
+    {
+      "horizon": 1,
+      "task": "classification",
+      "model": "HistGradientBoostingClassifier",
+      "n_test": 13128,
+      "accuracy": 0.5983,
+      "balanced_accuracy": 0.5006,
+      "precision": 0.4667,
+      "recall": 0.0053,
+      "f1_score": 0.0105,
+      "roc_auc": 0.5087,
+      "brier_score": 0.2409,
+      "rank_ic": 0.0137,
+      "confusion_matrix": {
+        "tn": 7827,
+        "fp": 32,
+        "fn": 5241,
+        "tp": 28
+      }
+    },
+    {
+      "horizon": 1,
+      "task": "classification",
+      "model": "RandomForestClassifier",
+      "n_test": 13128,
+      "accuracy": 0.5986,
+      "balanced_accuracy": 0.5,
+      "precision": 0.4286,
+      "recall": 0.0006,
+      "f1_score": 0.0011,
+      "roc_auc": 0.508,
+      "brier_score": 0.2408,
+      "rank_ic": 0.0041,
+      "confusion_matrix": {
+        "tn": 7855,
+        "fp": 4,
+        "fn": 5266,
+        "tp": 3
+      }
+    },
+    {
+      "horizon": 1,
+      "task": "classification",
+      "model": "LogisticRegression",
+      "n_test": 13128,
+      "accuracy": 0.5961,
+      "balanced_accuracy": 0.499,
+      "precision": 0.3455,
+      "recall": 0.0072,
+      "f1_score": 0.0141,
+      "roc_auc": 0.5129,
+      "brier_score": 0.2411,
+      "rank_ic": 0.0283,
+      "confusion_matrix": {
+        "tn": 7787,
+        "fp": 72,
+        "fn": 5231,
+        "tp": 38
+      }
+    },
+    {
+      "horizon": 1,
+      "task": "regression",
+      "model": "RidgeRegressor",
+      "n_test": 13128,
+      "mae": 0.019568,
+      "rmse": 0.027644,
+      "r2": -0.0041,
+      "directional_accuracy": 0.5822,
+      "rank_ic": 0.0571
+    },
+    {
+      "horizon": 1,
+      "task": "regression",
+      "model": "HistGradientBoostingRegressor",
+      "n_test": 13128,
+      "mae": 0.019614,
+      "rmse": 0.027669,
+      "r2": -0.0059,
+      "directional_accuracy": 0.5874,
+      "rank_ic": 0.0275
+    },
+    {
+      "horizon": 5,
+      "task": "classification",
+      "model": "HistGradientBoostingClassifier",
+      "n_test": 11128,
+      "accuracy": 0.5664,
+      "balanced_accuracy": 0.5242,
+      "precision": 0.5327,
+      "recall": 0.1589,
+      "f1_score": 0.2448,
+      "roc_auc": 0.5647,
+      "brier_score": 0.2439,
+      "rank_ic": 0.1229,
+      "confusion_matrix": {
+        "tn": 5521,
+        "fp": 686,
+        "fn": 4139,
+        "tp": 782
+      }
+    },
+    {
+      "horizon": 5,
+      "task": "classification",
+      "model": "RandomForestClassifier",
+      "n_test": 11128,
+      "accuracy": 0.5687,
+      "balanced_accuracy": 0.5262,
+      "precision": 0.5424,
+      "recall": 0.1585,
+      "f1_score": 0.2453,
+      "roc_auc": 0.5608,
+      "brier_score": 0.244,
+      "rank_ic": 0.1094,
+      "confusion_matrix": {
+        "tn": 5549,
+        "fp": 658,
+        "fn": 4141,
+        "tp": 780
+      }
+    },
+    {
+      "horizon": 5,
+      "task": "classification",
+      "model": "LogisticRegression",
+      "n_test": 11128,
+      "accuracy": 0.5583,
+      "balanced_accuracy": 0.5068,
+      "precision": 0.5051,
+      "recall": 0.061,
+      "f1_score": 0.1088,
+      "roc_auc": 0.5365,
+      "brier_score": 0.2469,
+      "rank_ic": 0.07,
+      "confusion_matrix": {
+        "tn": 5913,
+        "fp": 294,
+        "fn": 4621,
+        "tp": 300
+      }
+    },
+    {
+      "horizon": 5,
+      "task": "regression",
+      "model": "RidgeRegressor",
+      "n_test": 11128,
+      "mae": 0.05142,
+      "rmse": 0.071447,
+      "r2": 0.0088,
+      "directional_accuracy": 0.5551,
+      "rank_ic": 0.1004
+    },
+    {
+      "horizon": 5,
+      "task": "regression",
+      "model": "HistGradientBoostingRegressor",
+      "n_test": 11128,
+      "mae": 0.051654,
+      "rmse": 0.071629,
+      "r2": 0.0038,
+      "directional_accuracy": 0.5477,
+      "rank_ic": 0.0859
+    },
+    {
+      "horizon": 10,
+      "task": "classification",
+      "model": "HistGradientBoostingClassifier",
+      "n_test": 8628,
+      "accuracy": 0.5211,
+      "balanced_accuracy": 0.5196,
+      "precision": 0.611,
+      "recall": 0.1063,
+      "f1_score": 0.1811,
+      "roc_auc": 0.5481,
+      "brier_score": 0.2544,
+      "rank_ic": 0.0797,
+      "confusion_matrix": {
+        "tn": 4039,
+        "fp": 291,
+        "fn": 3841,
+        "tp": 457
+      }
+    },
+    {
+      "horizon": 10,
+      "task": "classification",
+      "model": "RandomForestClassifier",
+      "n_test": 8628,
+      "accuracy": 0.5204,
+      "balanced_accuracy": 0.5188,
+      "precision": 0.6356,
+      "recall": 0.0872,
+      "f1_score": 0.1534,
+      "roc_auc": 0.5502,
+      "brier_score": 0.2538,
+      "rank_ic": 0.0805,
+      "confusion_matrix": {
+        "tn": 4115,
+        "fp": 215,
+        "fn": 3923,
+        "tp": 375
+      }
+    },
+    {
+      "horizon": 10,
+      "task": "classification",
+      "model": "LogisticRegression",
+      "n_test": 8628,
+      "accuracy": 0.4998,
+      "balanced_accuracy": 0.498,
+      "precision": 0.4536,
+      "recall": 0.0205,
+      "f1_score": 0.0392,
+      "roc_auc": 0.4866,
+      "brier_score": 0.2594,
+      "rank_ic": -0.0134,
+      "confusion_matrix": {
+        "tn": 4224,
+        "fp": 106,
+        "fn": 4210,
+        "tp": 88
+      }
+    },
+    {
+      "horizon": 10,
+      "task": "regression",
+      "model": "RidgeRegressor",
+      "n_test": 8628,
+      "mae": 0.070009,
+      "rmse": 0.095015,
+      "r2": -0.0056,
+      "directional_accuracy": 0.5166,
+      "rank_ic": 0.0654
+    },
+    {
+      "horizon": 10,
+      "task": "regression",
+      "model": "HistGradientBoostingRegressor",
+      "n_test": 8628,
+      "mae": 0.070142,
+      "rmse": 0.095442,
+      "r2": -0.0147,
+      "directional_accuracy": 0.5043,
+      "rank_ic": 0.0129
+    },
+    {
+      "horizon": 20,
+      "task": "classification",
+      "model": "HistGradientBoostingClassifier",
+      "n_test": 3666,
+      "accuracy": 0.4986,
+      "balanced_accuracy": 0.5087,
+      "precision": 0.5648,
+      "recall": 0.0906,
+      "f1_score": 0.1561,
+      "roc_auc": 0.476,
+      "brier_score": 0.2638,
+      "rank_ic": -0.06,
+      "confusion_matrix": {
+        "tn": 1658,
+        "fp": 131,
+        "fn": 1707,
+        "tp": 170
+      }
+    },
+    {
+      "horizon": 20,
+      "task": "classification",
+      "model": "RandomForestClassifier",
+      "n_test": 3666,
+      "accuracy": 0.4973,
+      "balanced_accuracy": 0.5086,
+      "precision": 0.6604,
+      "recall": 0.0373,
+      "f1_score": 0.0706,
+      "roc_auc": 0.4901,
+      "brier_score": 0.2617,
+      "rank_ic": -0.0243,
+      "confusion_matrix": {
+        "tn": 1753,
+        "fp": 36,
+        "fn": 1807,
+        "tp": 70
+      }
+    },
+    {
+      "horizon": 20,
+      "task": "classification",
+      "model": "LogisticRegression",
+      "n_test": 3666,
+      "accuracy": 0.4902,
+      "balanced_accuracy": 0.5019,
+      "precision": 0.6053,
+      "recall": 0.0123,
+      "f1_score": 0.024,
+      "roc_auc": 0.3868,
+      "brier_score": 0.2647,
+      "rank_ic": -0.22,
+      "confusion_matrix": {
+        "tn": 1774,
+        "fp": 15,
+        "fn": 1854,
+        "tp": 23
+      }
+    },
+    {
+      "horizon": 20,
+      "task": "regression",
+      "model": "RidgeRegressor",
+      "n_test": 3666,
+      "mae": 0.100368,
+      "rmse": 0.132227,
+      "r2": -0.0185,
+      "directional_accuracy": 0.4184,
+      "rank_ic": -0.1756
+    },
+    {
+      "horizon": 20,
+      "task": "regression",
+      "model": "HistGradientBoostingRegressor",
+      "n_test": 3666,
+      "mae": 0.100457,
+      "rmse": 0.132392,
+      "r2": -0.0211,
+      "directional_accuracy": 0.4711,
+      "rank_ic": -0.0563
+    }
+  ],
+  "ensemble_comparison": [
+    {
+      "horizon": 1,
+      "n_test": 13128,
+      "ensemble_balanced_accuracy": 0.4995,
+      "ensemble_roc_auc": 0.512,
+      "ensemble_brier_score": 0.2406,
+      "ensemble_f1_score": 0.0011,
+      "ensemble_rank_ic": 0.0178,
+      "pairwise_prob_correlation": {
+        "HistGB_vs_RF": 0.836,
+        "HistGB_vs_LR": 0.606,
+        "RF_vs_LR": 0.6393
+      }
+    },
+    {
+      "horizon": 5,
+      "n_test": 11128,
+      "ensemble_balanced_accuracy": 0.5204,
+      "ensemble_roc_auc": 0.56,
+      "ensemble_brier_score": 0.2442,
+      "ensemble_f1_score": 0.1971,
+      "ensemble_rank_ic": 0.113,
+      "pairwise_prob_correlation": {
+        "HistGB_vs_RF": 0.8883,
+        "HistGB_vs_LR": 0.5969,
+        "RF_vs_LR": 0.6471
+      }
+    },
+    {
+      "horizon": 10,
+      "n_test": 8628,
+      "ensemble_balanced_accuracy": 0.5115,
+      "ensemble_roc_auc": 0.5385,
+      "ensemble_brier_score": 0.255,
+      "ensemble_f1_score": 0.1071,
+      "ensemble_rank_ic": 0.0662,
+      "pairwise_prob_correlation": {
+        "HistGB_vs_RF": 0.8439,
+        "HistGB_vs_LR": 0.2924,
+        "RF_vs_LR": 0.3567
+      }
+    },
+    {
+      "horizon": 20,
+      "n_test": 3666,
+      "ensemble_balanced_accuracy": 0.5065,
+      "ensemble_roc_auc": 0.455,
+      "ensemble_brier_score": 0.2625,
+      "ensemble_f1_score": 0.0599,
+      "ensemble_rank_ic": -0.1003,
+      "pairwise_prob_correlation": {
+        "HistGB_vs_RF": 0.7331,
+        "HistGB_vs_LR": 0.1763,
+        "RF_vs_LR": 0.1799
+      }
+    }
+  ],
+  "calibration_analysis": [
+    {
+      "horizon": 1,
+      "full_oos_ece": 0.016,
+      "full_oos_brier": 0.2406,
+      "reliability_bins": [
+        {
+          "bin": "[0.0,0.1]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.1,0.2]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.2,0.3]",
+          "count": 18,
+          "mean_pred": 0.2852,
+          "frac_pos": 0.2778
+        },
+        {
+          "bin": "[0.3,0.4]",
+          "count": 6518,
+          "mean_pred": 0.3737,
+          "frac_pos": 0.3912
+        },
+        {
+          "bin": "[0.4,0.5]",
+          "count": 6577,
+          "mean_pred": 0.426,
+          "frac_pos": 0.4122
+        },
+        {
+          "bin": "[0.5,0.6]",
+          "count": 15,
+          "mean_pred": 0.5162,
+          "frac_pos": 0.2
+        },
+        {
+          "bin": "[0.6,0.7]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.7,0.8]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.8,0.9]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.9,1.0]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        }
+      ],
+      "chronological_holdout_eval": {
+        "n_fit": 7164,
+        "n_eval": 5964,
+        "raw_brier": 0.2418,
+        "raw_ece": 0.0108,
+        "platt_brier": 0.2424,
+        "platt_ece": 0.0182,
+        "isotonic_brier": 0.2424,
+        "isotonic_ece": 0.0212
+      }
+    },
+    {
+      "horizon": 5,
+      "full_oos_ece": 0.0203,
+      "full_oos_brier": 0.2442,
+      "reliability_bins": [
+        {
+          "bin": "[0.0,0.1]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.1,0.2]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.2,0.3]",
+          "count": 10,
+          "mean_pred": 0.2843,
+          "frac_pos": 0.1
+        },
+        {
+          "bin": "[0.3,0.4]",
+          "count": 4351,
+          "mean_pred": 0.3746,
+          "frac_pos": 0.3912
+        },
+        {
+          "bin": "[0.4,0.5]",
+          "count": 5681,
+          "mean_pred": 0.4374,
+          "frac_pos": 0.4622
+        },
+        {
+          "bin": "[0.5,0.6]",
+          "count": 1052,
+          "mean_pred": 0.5327,
+          "frac_pos": 0.5409
+        },
+        {
+          "bin": "[0.6,0.7]",
+          "count": 34,
+          "mean_pred": 0.6156,
+          "frac_pos": 0.6765
+        },
+        {
+          "bin": "[0.7,0.8]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.8,0.9]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.9,1.0]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        }
+      ],
+      "chronological_holdout_eval": {
+        "n_fit": 7156,
+        "n_eval": 3972,
+        "raw_brier": 0.244,
+        "raw_ece": 0.0277,
+        "platt_brier": 0.2439,
+        "platt_ece": 0.0094,
+        "isotonic_brier": 0.2445,
+        "isotonic_ece": 0.0109
+      }
+    },
+    {
+      "horizon": 10,
+      "full_oos_ece": 0.0775,
+      "full_oos_brier": 0.255,
+      "reliability_bins": [
+        {
+          "bin": "[0.0,0.1]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.1,0.2]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.2,0.3]",
+          "count": 10,
+          "mean_pred": 0.2775,
+          "frac_pos": 0.5
+        },
+        {
+          "bin": "[0.3,0.4]",
+          "count": 2471,
+          "mean_pred": 0.3806,
+          "frac_pos": 0.4605
+        },
+        {
+          "bin": "[0.4,0.5]",
+          "count": 5741,
+          "mean_pred": 0.4297,
+          "frac_pos": 0.5057
+        },
+        {
+          "bin": "[0.5,0.6]",
+          "count": 387,
+          "mean_pred": 0.5359,
+          "frac_pos": 0.615
+        },
+        {
+          "bin": "[0.6,0.7]",
+          "count": 19,
+          "mean_pred": 0.6147,
+          "frac_pos": 0.7368
+        },
+        {
+          "bin": "[0.7,0.8]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.8,0.9]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.9,1.0]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        }
+      ],
+      "chronological_holdout_eval": {
+        "n_fit": 7143,
+        "n_eval": 1485,
+        "raw_brier": 0.2434,
+        "raw_ece": 0.0299,
+        "platt_brier": 0.252,
+        "platt_ece": 0.0912,
+        "isotonic_brier": 0.2526,
+        "isotonic_ece": 0.0912
+      }
+    },
+    {
+      "horizon": 20,
+      "full_oos_ece": 0.0926,
+      "full_oos_brier": 0.2625,
+      "reliability_bins": [
+        {
+          "bin": "[0.0,0.1]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.1,0.2]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.2,0.3]",
+          "count": 1,
+          "mean_pred": 0.2976,
+          "frac_pos": 1.0
+        },
+        {
+          "bin": "[0.3,0.4]",
+          "count": 829,
+          "mean_pred": 0.3746,
+          "frac_pos": 0.6297
+        },
+        {
+          "bin": "[0.4,0.5]",
+          "count": 2744,
+          "mean_pred": 0.4296,
+          "frac_pos": 0.4719
+        },
+        {
+          "bin": "[0.5,0.6]",
+          "count": 92,
+          "mean_pred": 0.5224,
+          "frac_pos": 0.6413
+        },
+        {
+          "bin": "[0.6,0.7]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.7,0.8]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.8,0.9]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        },
+        {
+          "bin": "[0.9,1.0]",
+          "count": 0,
+          "mean_pred": null,
+          "frac_pos": null
+        }
+      ]
+    }
+  ],
+  "explainability": {
+    "H1": {
+      "histgb_clf_perm_auc": [
+        {
+          "feature": "momentum_ratio",
+          "importance_mean": -0.004179,
+          "importance_std": 0.001375
+        },
+        {
+          "feature": "hl_range",
+          "importance_mean": 0.003001,
+          "importance_std": 0.000565
+        },
+        {
+          "feature": "atr_14_rel",
+          "importance_mean": 0.002831,
+          "importance_std": 0.001709
+        },
+        {
+          "feature": "price_return_1",
+          "importance_mean": 0.002745,
+          "importance_std": 0.003733
+        },
+        {
+          "feature": "price_return_5",
+          "importance_mean": -0.00236,
+          "importance_std": 0.000735
+        },
+        {
+          "feature": "intraday_return",
+          "importance_mean": 0.002238,
+          "importance_std": 0.00173
+        },
+        {
+          "feature": "price_return_20",
+          "importance_mean": 0.001401,
+          "importance_std": 0.001215
+        },
+        {
+          "feature": "volume_ratio_20",
+          "importance_mean": 0.001357,
+          "importance_std": 0.001838
+        },
+        {
+          "feature": "rsi_14",
+          "importance_mean": 0.000878,
+          "importance_std": 0.000225
+        },
+        {
+          "feature": "ma_dist_20",
+          "importance_mean": -0.000597,
+          "importance_std": 0.000786
+        },
+        {
+          "feature": "price_return_10",
+          "importance_mean": 0.000414,
+          "importance_std": 0.000643
+        },
+        {
+          "feature": "volatility_20",
+          "importance_mean": 0.000135,
+          "importance_std": 0.000462
+        }
+      ],
+      "histgb_reg_perm_mae": [
+        {
+          "feature": "intraday_return",
+          "importance_mean": 7.3e-05,
+          "importance_std": 9e-06
+        },
+        {
+          "feature": "atr_14_rel",
+          "importance_mean": 6.5e-05,
+          "importance_std": 1.6e-05
+        },
+        {
+          "feature": "price_return_20",
+          "importance_mean": 6.1e-05,
+          "importance_std": 4e-06
+        },
+        {
+          "feature": "price_return_5",
+          "importance_mean": 4.6e-05,
+          "importance_std": 1.7e-05
+        },
+        {
+          "feature": "price_return_1",
+          "importance_mean": 4.3e-05,
+          "importance_std": 1.8e-05
+        },
+        {
+          "feature": "momentum_ratio",
+          "importance_mean": 4e-05,
+          "importance_std": 6e-06
+        },
+        {
+          "feature": "rsi_14",
+          "importance_mean": 3e-05,
+          "importance_std": 9e-06
+        },
+        {
+          "feature": "ma_dist_20",
+          "importance_mean": 2e-05,
+          "importance_std": 1.2e-05
+        },
+        {
+          "feature": "volatility_20",
+          "importance_mean": -1.6e-05,
+          "importance_std": 6e-06
+        },
+        {
+          "feature": "price_return_10",
+          "importance_mean": -6e-06,
+          "importance_std": 4e-06
+        },
+        {
+          "feature": "volume_ratio_20",
+          "importance_mean": 5e-06,
+          "importance_std": 6e-06
+        },
+        {
+          "feature": "hl_range",
+          "importance_mean": 5e-06,
+          "importance_std": 5e-06
+        }
+      ],
+      "ridge_standardized_coefs": [
+        {
+          "feature": "ma_dist_20",
+          "coef": -0.001965
+        },
+        {
+          "feature": "price_return_1",
+          "coef": -0.001924
+        },
+        {
+          "feature": "atr_14_rel",
+          "coef": -0.001885
+        },
+        {
+          "feature": "volatility_20",
+          "coef": 0.001268
+        },
+        {
+          "feature": "intraday_return",
+          "coef": 0.001021
+        },
+        {
+          "feature": "price_return_20",
+          "coef": 0.000991
+        },
+        {
+          "feature": "price_return_5",
+          "coef": -0.000861
+        },
+        {
+          "feature": "hl_range",
+          "coef": -0.000805
+        },
+        {
+          "feature": "rsi_14",
+          "coef": 0.000657
+        },
+        {
+          "feature": "price_return_10",
+          "coef": 0.000521
+        },
+        {
+          "feature": "volume_ratio_20",
+          "coef": 0.000459
+        },
+        {
+          "feature": "momentum_ratio",
+          "coef": 5.5e-05
+        }
+      ]
+    },
+    "H5": {
+      "histgb_clf_perm_auc": [
+        {
+          "feature": "ma_dist_20",
+          "importance_mean": 0.017776,
+          "importance_std": 0.002787
+        },
+        {
+          "feature": "atr_14_rel",
+          "importance_mean": 0.014843,
+          "importance_std": 0.001779
+        },
+        {
+          "feature": "momentum_ratio",
+          "importance_mean": 0.013066,
+          "importance_std": 0.00163
+        },
+        {
+          "feature": "price_return_5",
+          "importance_mean": 0.010415,
+          "importance_std": 0.000989
+        },
+        {
+          "feature": "rsi_14",
+          "importance_mean": 0.00909,
+          "importance_std": 0.001938
+        },
+        {
+          "feature": "intraday_return",
+          "importance_mean": 0.005227,
+          "importance_std": 0.001117
+        },
+        {
+          "feature": "volume_ratio_20",
+          "importance_mean": 0.003528,
+          "importance_std": 0.001383
+        },
+        {
+          "feature": "price_return_1",
+          "importance_mean": -0.002681,
+          "importance_std": 0.002268
+        },
+        {
+          "feature": "volatility_20",
+          "importance_mean": -0.002178,
+          "importance_std": 0.001283
+        },
+        {
+          "feature": "price_return_20",
+          "importance_mean": -0.001441,
+          "importance_std": 0.00088
+        },
+        {
+          "feature": "price_return_10",
+          "importance_mean": 0.000748,
+          "importance_std": 0.001515
+        },
+        {
+          "feature": "hl_range",
+          "importance_mean": 0.000499,
+          "importance_std": 0.000788
+        }
+      ],
+      "histgb_reg_perm_mae": [
+        {
+          "feature": "momentum_ratio",
+          "importance_mean": 0.000188,
+          "importance_std": 1.4e-05
+        },
+        {
+          "feature": "price_return_5",
+          "importance_mean": 0.000179,
+          "importance_std": 2.9e-05
+        },
+        {
+          "feature": "price_return_20",
+          "importance_mean": 0.000134,
+          "importance_std": 5e-06
+        },
+        {
+          "feature": "rsi_14",
+          "importance_mean": 7.3e-05,
+          "importance_std": 1e-05
+        },
+        {
+          "feature": "price_return_10",
+          "importance_mean": 7.2e-05,
+          "importance_std": 1.6e-05
+        },
+        {
+          "feature": "ma_dist_20",
+          "importance_mean": 5.4e-05,
+          "importance_std": 1.4e-05
+        },
+        {
+          "feature": "atr_14_rel",
+          "importance_mean": 4.4e-05,
+          "importance_std": 2.9e-05
+        },
+        {
+          "feature": "intraday_return",
+          "importance_mean": -1.1e-05,
+          "importance_std": 2e-05
+        },
+        {
+          "feature": "volatility_20",
+          "importance_mean": 1.1e-05,
+          "importance_std": 3e-05
+        },
+        {
+          "feature": "volume_ratio_20",
+          "importance_mean": -6e-06,
+          "importance_std": 8e-06
+        },
+        {
+          "feature": "hl_range",
+          "importance_mean": 3e-06,
+          "importance_std": 3.8e-05
+        },
+        {
+          "feature": "price_return_1",
+          "importance_mean": 2e-06,
+          "importance_std": 2.6e-05
+        }
+      ],
+      "ridge_standardized_coefs": [
+        {
+          "feature": "ma_dist_20",
+          "coef": -0.005286
+        },
+        {
+          "feature": "price_return_10",
+          "coef": 0.003283
+        },
+        {
+          "feature": "rsi_14",
+          "coef": 0.00299
+        },
+        {
+          "feature": "price_return_1",
+          "coef": -0.002507
+        },
+        {
+          "feature": "price_return_5",
+          "coef": -0.001702
+        },
+        {
+          "feature": "atr_14_rel",
+          "coef": -0.001674
+        },
+        {
+          "feature": "momentum_ratio",
+          "coef": -0.001605
+        },
+        {
+          "feature": "intraday_return",
+          "coef": 0.001426
+        },
+        {
+          "feature": "volume_ratio_20",
+          "coef": -0.00098
+        },
+        {
+          "feature": "volatility_20",
+          "coef": 0.000905
+        },
+        {
+          "feature": "hl_range",
+          "coef": 0.000557
+        },
+        {
+          "feature": "price_return_20",
+          "coef": 0.000519
+        }
+      ]
+    },
+    "H10": {
+      "histgb_clf_perm_auc": [
+        {
+          "feature": "ma_dist_20",
+          "importance_mean": 0.022737,
+          "importance_std": 0.002576
+        },
+        {
+          "feature": "volatility_20",
+          "importance_mean": -0.011926,
+          "importance_std": 0.001735
+        },
+        {
+          "feature": "price_return_1",
+          "importance_mean": 0.008068,
+          "importance_std": 0.002426
+        },
+        {
+          "feature": "atr_14_rel",
+          "importance_mean": 0.007342,
+          "importance_std": 0.003259
+        },
+        {
+          "feature": "price_return_10",
+          "importance_mean": -0.006759,
+          "importance_std": 0.000881
+        },
+        {
+          "feature": "price_return_20",
+          "importance_mean": -0.005915,
+          "importance_std": 0.001576
+        },
+        {
+          "feature": "momentum_ratio",
+          "importance_mean": 0.004253,
+          "importance_std": 0.001581
+        },
+        {
+          "feature": "hl_range",
+          "importance_mean": 0.004234,
+          "importance_std": 0.0007
+        },
+        {
+          "feature": "rsi_14",
+          "importance_mean": 0.003462,
+          "importance_std": 0.00167
+        },
+        {
+          "feature": "intraday_return",
+          "importance_mean": 0.002132,
+          "importance_std": 0.000211
+        },
+        {
+          "feature": "price_return_5",
+          "importance_mean": 0.001722,
+          "importance_std": 0.000727
+        },
+        {
+          "feature": "volume_ratio_20",
+          "importance_mean": -0.000217,
+          "importance_std": 0.001123
+        }
+      ],
+      "histgb_reg_perm_mae": [
+        {
+          "feature": "atr_14_rel",
+          "importance_mean": -0.00025,
+          "importance_std": 5e-05
+        },
+        {
+          "feature": "rsi_14",
+          "importance_mean": 0.000235,
+          "importance_std": 3.1e-05
+        },
+        {
+          "feature": "price_return_1",
+          "importance_mean": 0.00021,
+          "importance_std": 4.8e-05
+        },
+        {
+          "feature": "ma_dist_20",
+          "importance_mean": 0.000202,
+          "importance_std": 2.9e-05
+        },
+        {
+          "feature": "price_return_20",
+          "importance_mean": 0.000139,
+          "importance_std": 4.3e-05
+        },
+        {
+          "feature": "volatility_20",
+          "importance_mean": 0.000114,
+          "importance_std": 5.7e-05
+        },
+        {
+          "feature": "momentum_ratio",
+          "importance_mean": -7.9e-05,
+          "importance_std": 1.7e-05
+        },
+        {
+          "feature": "intraday_return",
+          "importance_mean": 7.9e-05,
+          "importance_std": 4e-06
+        },
+        {
+          "feature": "price_return_10",
+          "importance_mean": 4.7e-05,
+          "importance_std": 7.1e-05
+        },
+        {
+          "feature": "hl_range",
+          "importance_mean": 3.7e-05,
+          "importance_std": 3.1e-05
+        },
+        {
+          "feature": "volume_ratio_20",
+          "importance_mean": -6e-06,
+          "importance_std": 2.3e-05
+        },
+        {
+          "feature": "price_return_5",
+          "importance_mean": -5e-06,
+          "importance_std": 2.1e-05
+        }
+      ],
+      "ridge_standardized_coefs": [
+        {
+          "feature": "ma_dist_20",
+          "coef": -0.006829
+        },
+        {
+          "feature": "rsi_14",
+          "coef": 0.005172
+        },
+        {
+          "feature": "price_return_1",
+          "coef": -0.00406
+        },
+        {
+          "feature": "price_return_10",
+          "coef": 0.003992
+        },
+        {
+          "feature": "price_return_20",
+          "coef": -0.003214
+        },
+        {
+          "feature": "intraday_return",
+          "coef": 0.002236
+        },
+        {
+          "feature": "volume_ratio_20",
+          "coef": -0.001106
+        },
+        {
+          "feature": "hl_range",
+          "coef": 0.000559
+        },
+        {
+          "feature": "price_return_5",
+          "coef": 0.000492
+        },
+        {
+          "feature": "atr_14_rel",
+          "coef": 0.000264
+        },
+        {
+          "feature": "volatility_20",
+          "coef": 0.000137
+        },
+        {
+          "feature": "momentum_ratio",
+          "coef": 0.000123
+        }
+      ]
+    },
+    "H20": {
+      "histgb_clf_perm_auc": [
+        {
+          "feature": "atr_14_rel",
+          "importance_mean": -0.031688,
+          "importance_std": 0.004485
+        },
+        {
+          "feature": "price_return_20",
+          "importance_mean": -0.018478,
+          "importance_std": 0.003687
+        },
+        {
+          "feature": "price_return_5",
+          "importance_mean": -0.007283,
+          "importance_std": 0.00242
+        },
+        {
+          "feature": "rsi_14",
+          "importance_mean": -0.006528,
+          "importance_std": 0.003165
+        },
+        {
+          "feature": "volatility_20",
+          "importance_mean": 0.006371,
+          "importance_std": 0.006082
+        },
+        {
+          "feature": "volume_ratio_20",
+          "importance_mean": -0.004356,
+          "importance_std": 0.000863
+        },
+        {
+          "feature": "momentum_ratio",
+          "importance_mean": 0.004308,
+          "importance_std": 0.001525
+        },
+        {
+          "feature": "ma_dist_20",
+          "importance_mean": 0.003726,
+          "importance_std": 0.002339
+        },
+        {
+          "feature": "price_return_10",
+          "importance_mean": -0.002851,
+          "importance_std": 0.000562
+        },
+        {
+          "feature": "intraday_return",
+          "importance_mean": -0.001544,
+          "importance_std": 0.001087
+        },
+        {
+          "feature": "hl_range",
+          "importance_mean": -0.000834,
+          "importance_std": 0.002306
+        },
+        {
+          "feature": "price_return_1",
+          "importance_mean": 2.9e-05,
+          "importance_std": 0.001025
+        }
+      ],
+      "histgb_reg_perm_mae": [
+        {
+          "feature": "atr_14_rel",
+          "importance_mean": -0.001258,
+          "importance_std": 2.9e-05
+        },
+        {
+          "feature": "ma_dist_20",
+          "importance_mean": -0.000394,
+          "importance_std": 7.1e-05
+        },
+        {
+          "feature": "price_return_10",
+          "importance_mean": 0.000288,
+          "importance_std": 5.3e-05
+        },
+        {
+          "feature": "rsi_14",
+          "importance_mean": 0.000285,
+          "importance_std": 0.000111
+        },
+        {
+          "feature": "hl_range",
+          "importance_mean": 0.000173,
+          "importance_std": 3.4e-05
+        },
+        {
+          "feature": "volatility_20",
+          "importance_mean": 0.000142,
+          "importance_std": 0.000273
+        },
+        {
+          "feature": "price_return_20",
+          "importance_mean": -0.000121,
+          "importance_std": 0.000109
+        },
+        {
+          "feature": "volume_ratio_20",
+          "importance_mean": 5.8e-05,
+          "importance_std": 1e-05
+        },
+        {
+          "feature": "intraday_return",
+          "importance_mean": 4.9e-05,
+          "importance_std": 3.3e-05
+        },
+        {
+          "feature": "price_return_5",
+          "importance_mean": -3.5e-05,
+          "importance_std": 5.7e-05
+        },
+        {
+          "feature": "momentum_ratio",
+          "importance_mean": 8e-06,
+          "importance_std": 3.2e-05
+        },
+        {
+          "feature": "price_return_1",
+          "importance_mean": -6e-06,
+          "importance_std": 7e-06
+        }
+      ],
+      "ridge_standardized_coefs": [
+        {
+          "feature": "atr_14_rel",
+          "coef": 0.005854
+        },
+        {
+          "feature": "ma_dist_20",
+          "coef": -0.005798
+        },
+        {
+          "feature": "momentum_ratio",
+          "coef": 0.004649
+        },
+        {
+          "feature": "price_return_1",
+          "coef": -0.00448
+        },
+        {
+          "feature": "intraday_return",
+          "coef": 0.003568
+        },
+        {
+          "feature": "volatility_20",
+          "coef": -0.002927
+        },
+        {
+          "feature": "price_return_5",
+          "coef": -0.001712
+        },
+        {
+          "feature": "volume_ratio_20",
+          "coef": -0.001562
+        },
+        {
+          "feature": "rsi_14",
+          "coef": 0.001239
+        },
+        {
+          "feature": "price_return_20",
+          "coef": 0.000942
+        },
+        {
+          "feature": "hl_range",
+          "coef": 0.000723
+        },
+        {
+          "feature": "price_return_10",
+          "coef": 0.000447
+        }
+      ]
+    }
+  },
+  "walk_forward_cv": [
+    {
+      "horizon": 1,
+      "fold": 1,
+      "train_sessions": 39,
+      "test_sessions": 15,
+      "n_train": 18294,
+      "n_test": 7231,
+      "roc_auc": 0.529,
+      "balanced_accuracy": 0.5045,
+      "rank_ic": 0.0577
+    },
+    {
+      "horizon": 1,
+      "fold": 2,
+      "train_sessions": 54,
+      "test_sessions": 15,
+      "n_train": 25433,
+      "n_test": 7352,
+      "roc_auc": 0.5176,
+      "balanced_accuracy": 0.5034,
+      "rank_ic": 0.0246
+    },
+    {
+      "horizon": 1,
+      "fold": 3,
+      "train_sessions": 69,
+      "test_sessions": 15,
+      "n_train": 32760,
+      "n_test": 6939,
+      "roc_auc": 0.5044,
+      "balanced_accuracy": 0.4999,
+      "rank_ic": 0.0054
+    },
+    {
+      "horizon": 5,
+      "fold": 1,
+      "train_sessions": 35,
+      "test_sessions": 15,
+      "n_train": 16410,
+      "n_test": 7231,
+      "roc_auc": 0.5574,
+      "balanced_accuracy": 0.5351,
+      "rank_ic": 0.099
+    },
+    {
+      "horizon": 5,
+      "fold": 2,
+      "train_sessions": 50,
+      "test_sessions": 15,
+      "n_train": 23491,
+      "n_test": 7352,
+      "roc_auc": 0.5212,
+      "balanced_accuracy": 0.5089,
+      "rank_ic": 0.0176
+    },
+    {
+      "horizon": 5,
+      "fold": 3,
+      "train_sessions": 65,
+      "test_sessions": 15,
+      "n_train": 30799,
+      "n_test": 6928,
+      "roc_auc": 0.5494,
+      "balanced_accuracy": 0.515,
+      "rank_ic": 0.1017
+    },
+    {
+      "horizon": 10,
+      "fold": 1,
+      "train_sessions": 30,
+      "test_sessions": 15,
+      "n_train": 14057,
+      "n_test": 7231,
+      "roc_auc": 0.5379,
+      "balanced_accuracy": 0.5262,
+      "rank_ic": 0.0616
+    },
+    {
+      "horizon": 10,
+      "fold": 2,
+      "train_sessions": 45,
+      "test_sessions": 15,
+      "n_train": 21127,
+      "n_test": 7350,
+      "roc_auc": 0.5012,
+      "balanced_accuracy": 0.507,
+      "rank_ic": -0.016
+    },
+    {
+      "horizon": 10,
+      "fold": 3,
+      "train_sessions": 60,
+      "test_sessions": 15,
+      "n_train": 28358,
+      "n_test": 6169,
+      "roc_auc": 0.5564,
+      "balanced_accuracy": 0.5094,
+      "rank_ic": 0.0983
+    },
+    {
+      "horizon": 20,
+      "fold": 1,
+      "train_sessions": 20,
+      "test_sessions": 15,
+      "n_train": 9358,
+      "n_test": 7231,
+      "roc_auc": 0.5531,
+      "balanced_accuracy": 0.5374,
+      "rank_ic": 0.0872
+    },
+    {
+      "horizon": 20,
+      "fold": 2,
+      "train_sessions": 35,
+      "test_sessions": 15,
+      "n_train": 16410,
+      "n_test": 7322,
+      "roc_auc": 0.4595,
+      "balanced_accuracy": 0.5001,
+      "rank_ic": -0.069
+    },
+    {
+      "horizon": 20,
+      "fold": 3,
+      "train_sessions": 50,
+      "test_sessions": 15,
+      "n_train": 23491,
+      "n_test": 1223,
+      "roc_auc": 0.4913,
+      "balanced_accuracy": 0.5112,
+      "rank_ic": -0.0433
+    }
+  ],
+  "regime_breakdown": {},
+  "benchmark_summary": {
+    "prospective_decision_counts": {},
+    "portfolio_backtest": {
+      "audit_timestamp": "2026-11-06T05:42:50.925949+00:00",
+      "starting_capital_inr": 100000.0,
+      "test_sessions_count": 85,
+      "evaluation_period": "2026-07-02 to 2026-11-04",
+      "results": [
+        {
+          "strategy": "HYBRID",
+          "top_k": 5,
+          "horizon": "T+5",
+          "cost_model": "0.0 bps",
+          "final_equity": 74402.3,
+          "total_net_return_pct": -25.6,
+          "annualized_return_pct": -60.6,
+          "max_drawdown_pct": 25.6,
+          "sharpe_ratio": -4.95,
+          "sortino_ratio": -5.94,
+          "win_rate_pct": 31.2,
+          "profit_factor": 0.15,
+          "total_rebalances": 16,
+          "equity_curve": [
+            100000.0,
+            93860.32,
+            91786.67,
+            93445.69,
+            93022.49,
+            91683.49,
+            89311.11,
+            88632.87,
+            85236.68,
+            83249.42,
+            84891.78,
+            78005.93,
+            78024.53,
+            78527.35,
+            75564.94,
+            76163.61,
+            74402.3
+          ]
+        },
+        {
+          "strategy": "HYBRID",
+          "top_k": 5,
+          "horizon": "T+5",
+          "cost_model": "20.0 bps",
+          "final_equity": 72012.82,
+          "total_net_return_pct": -27.99,
+          "annualized_return_pct": -64.45,
+          "max_drawdown_pct": 27.99,
+          "sharpe_ratio": -5.46,
+          "sortino_ratio": -6.36,
+          "win_rate_pct": 25.0,
+          "profit_factor": 0.12,
+          "total_rebalances": 16,
+          "equity_curve": [
+            100000.0,
+            93660.32,
+            91403.77,
+            92873.06,
+            92266.71,
+            90754.05,
+            88224.21,
+            87377.78,
+            83854.93,
+            81732.17,
+            83181.13,
+            76267.68,
+            76133.33,
+            76471.7,
+            73433.89,
+            73868.81,
+            72012.82
+          ]
+        },
+        {
+          "strategy": "HYBRID",
+          "top_k": 5,
+          "horizon": "T+5",
+          "cost_model": "30.8 bps",
+          "final_equity": 70752.61,
+          "total_net_return_pct": -29.25,
+          "annualized_return_pct": -66.37,
+          "max_drawdown_pct": 29.25,
+          "sharpe_ratio": -5.74,
+          "sortino_ratio": -6.69,
+          "win_rate_pct": 25.0,
+          "profit_factor": 0.11,
+          "total_rebalances": 16,
+          "equity_curve": [
+            100000.0,
+            93552.32,
+            91197.34,
+            92564.82,
+            91860.5,
+            90255.3,
+            87641.88,
+            86706.38,
+            83116.96,
+            80923.12,
+            82270.34,
+            75343.73,
+            75129.64,
+            75382.41,
+            72306.46,
+            72656.61,
+            70752.61
+          ]
+        },
+        {
+          "strategy": "HYBRID",
+          "top_k": 10,
+          "horizon": "T+5",
+          "cost_model": "0.0 bps",
+          "final_equity": 79161.96,
+          "total_net_return_pct": -20.84,
+          "annualized_return_pct": -52.1,
+          "max_drawdown_pct": 20.84,
+          "sharpe_ratio": -5.1,
+          "sortino_ratio": -6.11,
+          "win_rate_pct": 31.2,
+          "profit_factor": 0.15,
+          "total_rebalances": 16,
+          "equity_curve": [
+            100000.0,
+            95313.09,
+            96174.53,
+            95063.69,
+            93106.71,
+            93877.36,
+            92967.38,
+            92093.29,
+            89132.71,
+            89347.51,
+            90528.03,
+            85270.57,
+            86014.91,
+            84915.4,
+            83687.17,
+            82979.69,
+            79161.96
+          ]
+        },
+        {
+          "strategy": "HYBRID",
+          "top_k": 10,
+          "horizon": "T+5",
+          "cost_model": "20.0 bps",
+          "final_equity": 76629.69,
+          "total_net_return_pct": -23.37,
+          "annualized_return_pct": -56.76,
+          "max_drawdown_pct": 23.37,
+          "sharpe_ratio": -5.75,
+          "sortino_ratio": -6.89,
+          "win_rate_pct": 31.2,
+          "profit_factor": 0.11,
+          "total_rebalances": 16,
+          "equity_curve": [
+            100000.0,
+            95113.09,
+            95782.5,
+            94484.62,
+            92350.59,
+            92930.28,
+            91843.62,
+            90796.41,
+            87695.93,
+            87731.88,
+            88715.58,
+            83385.95,
+            83947.07,
+            82706.1,
+            81344.41,
+            80494.04,
+            76629.69
+          ]
+        },
+        {
+          "strategy": "HYBRID",
+          "top_k": 10,
+          "horizon": "T+5",
+          "cost_model": "30.8 bps",
+          "final_equity": 75294.04,
+          "total_net_return_pct": -24.71,
+          "annualized_return_pct": -59.09,
+          "max_drawdown_pct": 24.71,
+          "sharpe_ratio": -6.1,
+          "sortino_ratio": -6.99,
+          "win_rate_pct": 25.0,
+          "profit_factor": 0.09,
+          "total_rebalances": 16,
+          "equity_curve": [
+            100000.0,
+            95005.09,
+            95571.13,
+            94172.9,
+            91944.2,
+            92422.04,
+            91241.51,
+            90102.63,
+            86928.53,
+            86870.28,
+            87750.5,
+            82384.08,
+            82849.48,
+            81535.26,
+            80104.79,
+            79180.86,
+            75294.04
+          ]
+        },
+        {
+          "strategy": "HYBRID",
+          "top_k": 20,
+          "horizon": "T+5",
+          "cost_model": "30.8 bps",
+          "final_equity": 79864.93,
+          "total_net_return_pct": -20.14,
+          "annualized_return_pct": -50.75,
+          "max_drawdown_pct": 20.14,
+          "sharpe_ratio": -5.83,
+          "sortino_ratio": -7.39,
+          "win_rate_pct": 25.0,
+          "profit_factor": 0.14,
+          "total_rebalances": 16,
+          "equity_curve": [
+            100000.0,
+            97304.87,
+            98647.36,
+            99171.99,
+            96494.66,
+            97578.03,
+            95980.68,
+            94762.4,
+            93050.42,
+            92843.82,
+            91810.87,
+            87235.13,
+            87618.02,
+            84988.8,
+            84150.02,
+            83463.59,
+            79864.93
+          ]
+        },
+        {
+          "strategy": "HYBRID",
+          "top_k": 10,
+          "horizon": "T+1",
+          "cost_model": "30.8 bps",
+          "final_equity": 66512.53,
+          "total_net_return_pct": -33.49,
+          "annualized_return_pct": -70.58,
+          "max_drawdown_pct": 33.49,
+          "sharpe_ratio": -5.23,
+          "sortino_ratio": -7.13,
+          "win_rate_pct": 38.1,
+          "profit_factor": 0.45,
+          "total_rebalances": 84,
+          "equity_curve": [
+            100000.0,
+            98076.64,
+            98891.8,
+            96838.67,
+            93668.32,
+            95920.74,
+            97043.72,
+            96494.35,
+            93719.99,
+            92286.48,
+            91318.99,
+            91050.84,
+            91870.17,
+            90185.34,
+            89311.9,
+            88246.95,
+            87301.28,
+            88187.33,
+            87888.7,
+            87608.09,
+            86010.36,
+            87567.73,
+            88643.2,
+            89833.32,
+            88298.68,
+            87771.26,
+            87884.9,
+            87637.39,
+            88072.96,
+            87417.79,
+            87993.74,
+            87998.82,
+            88905.72,
+            89604.47,
+            88539.55,
+            89006.55,
+            88147.01,
+            88976.68,
+            87474.69,
+            88877.61,
+            88386.76,
+            88554.44,
+            88167.03,
+            86223.48,
+            85714.36,
+            85903.37,
+            87729.05,
+            88675.09,
+            87556.35,
+            86380.46,
+            85559.41,
+            83562.69,
+            78232.86,
+            77951.11,
+            79571.01,
+            81202.15,
+            80907.29,
+            81965.11,
+            82465.46,
+            80793.58,
+            80424.78,
+            79268.74,
+            79388.47,
+            78492.25,
+            78030.73,
+            78800.36,
+            80203.0,
+            80348.01,
+            76949.46,
+            77893.37,
+            76583.84,
+            77142.12,
+            76674.32,
+            75057.62,
+            74902.03,
+            73499.03,
+            71413.09,
+            70226.57,
+            68887.97,
+            68267.46,
+            68827.56,
+            68189.01,
+            67224.28,
+            67163.77,
+            66512.53
+          ]
+        },
+        {
+          "strategy": "HYBRID",
+          "top_k": 10,
+          "horizon": "T+10",
+          "cost_model": "30.8 bps",
+          "final_equity": 78835.81,
+          "total_net_return_pct": -21.16,
+          "annualized_return_pct": -52.72,
+          "max_drawdown_pct": 21.16,
+          "sharpe_ratio": -5.01,
+          "sortino_ratio": -5.54,
+          "win_rate_pct": 12.5,
+          "profit_factor": 0.06,
+          "total_rebalances": 8,
+          "equity_curve": [
+            100000.0,
+            93081.69,
+            91154.6,
+            92404.69,
+            91182.82,
+            90709.57,
+            83859.69,
+            82555.53,
+            78835.81
+          ]
+        },
+        {
+          "strategy": "TECHNICAL_ONLY",
+          "top_k": 10,
+          "horizon": "T+5",
+          "cost_model": "30.8 bps",
+          "final_equity": 87013.35,
+          "total_net_return_pct": -12.99,
+          "annualized_return_pct": -35.48,
+          "max_drawdown_pct": 13.18,
+          "sharpe_ratio": -2.9,
+          "sortino_ratio": -3.26,
+          "win_rate_pct": 37.5,
+          "profit_factor": 0.34,
+          "total_rebalances": 16,
+          "equity_curve": [
+            100000.0,
+            96804.58,
+            94621.74,
+            95298.23,
+            95261.73,
+            98209.94,
+            98614.11,
+            100222.94,
+            98312.63,
+            97623.75,
+            98527.12,
+            91180.97,
+            90010.29,
+            90249.39,
+            89794.6,
+            88463.1,
+            87013.35
+          ]
+        },
+        {
+          "strategy": "MOMENTUM_ONLY",
+          "top_k": 10,
+          "horizon": "T+5",
+          "cost_model": "30.8 bps",
+          "final_equity": 76319.41,
+          "total_net_return_pct": -23.68,
+          "annualized_return_pct": -57.31,
+          "max_drawdown_pct": 23.68,
+          "sharpe_ratio": -7.28,
+          "sortino_ratio": -8.72,
+          "win_rate_pct": 12.5,
+          "profit_factor": 0.08,
+          "total_rebalances": 16,
+          "equity_curve": [
+            100000.0,
+            95889.83,
+            95663.65,
+            93853.34,
+            91694.52,
+            91107.64,
+            86598.74,
+            85488.56,
+            83441.31,
+            83263.56,
+            83877.11,
+            81346.91,
+            82581.42,
+            81271.45,
+            80819.62,
+            79081.48,
+            76319.41
+          ]
+        },
+        {
+          "strategy": "RANDOM",
+          "top_k": 10,
+          "horizon": "T+5",
+          "cost_model": "30.8 bps",
+          "final_equity": 89332.33,
+          "total_net_return_pct": -10.67,
+          "annualized_return_pct": -29.91,
+          "max_drawdown_pct": 12.27,
+          "sharpe_ratio": -3.18,
+          "sortino_ratio": -5.25,
+          "win_rate_pct": 43.8,
+          "profit_factor": 0.38,
+          "total_rebalances": 16,
+          "equity_curve": [
+            100000.0,
+            96667.77,
+            96679.67,
+            96871.8,
+            95831.8,
+            97050.91,
+            98632.2,
+            101314.87,
+            101824.75,
+            101127.64,
+            99399.99,
+            96130.25,
+            96604.45,
+            93388.62,
+            92159.99,
+            91386.61,
+            89332.33
+          ]
+        },
+        {
+          "strategy": "UNIVERSE_EQUAL_WEIGHT",
+          "top_k": 500,
+          "horizon": "T+5",
+          "cost_model": "30.8 bps",
+          "final_equity": 88679.74,
+          "total_net_return_pct": -11.32,
+          "annualized_return_pct": -31.51,
+          "max_drawdown_pct": 11.32,
+          "sharpe_ratio": -4.56,
+          "sortino_ratio": -5.6,
+          "win_rate_pct": 25.0,
+          "profit_factor": 0.19,
+          "total_rebalances": 16,
+          "equity_curve": [
+            100000.0,
+            98620.63,
+            98839.91,
+            97088.54,
+            97399.84,
+            99525.35,
+            99129.91,
+            99086.8,
+            98797.52,
+            98197.69,
+            97729.21,
+            96437.57,
+            96549.83,
+            93453.75,
+            92737.1,
+            91840.09,
+            88679.74
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "as_of_session": "2026-11-21",
+  "calendar_check": {
+    "evidence_source": "NSE_MARKET_EXPANSION_DAILY_TIMING_FILE",
+    "is_trading_day": false,
+    "reason": "OFFICIAL_SESSION_TIMING_RECORDED_CLOSED",
+    "session": "2026-11-21",
+    "status": "MARKET_SESSION_WEEKEND_NON_TRADING",
+    "weekday": "Saturday"
+  },
+  "disk_check": {
+    "free_gib": 91.48,
+    "passed": true,
+    "required_min_gib": 8.0,
+    "status": "DISK_RESERVE_OK",
+    "total_gib": 250.98
+  },
+  "execution_time_ist": "2026-11-21T23:36:00.984520+05:30",
+  "schema": "alphalens.daily_settlement_receipt.v1",
+  "settlement_performed": false,
+  "status": "MARKET_SESSION_WEEKEND_NON_TRADING",
+  "timestamp": "2026-11-21T18:06:00.984520+00:00",
+  "timezone": "Asia/Kolkata"
+}

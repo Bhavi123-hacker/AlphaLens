@@ -1,0 +1,23 @@
+{
+  "as_of_session": "2026-12-27",
+  "calendar_check": {
+    "is_trading_day": false,
+    "reason": "WEEKEND_NON_TRADING_DAY",
+    "session": "2026-12-27",
+    "status": "MARKET_SESSION_WEEKEND_NON_TRADING",
+    "weekday": "Sunday"
+  },
+  "disk_check": {
+    "free_gib": 89.31,
+    "passed": true,
+    "required_min_gib": 8.0,
+    "status": "DISK_RESERVE_OK",
+    "total_gib": 250.98
+  },
+  "execution_time_ist": "2026-12-27T11:58:01.679301+05:30",
+  "schema": "alphalens.daily_settlement_receipt.v1",
+  "settlement_performed": false,
+  "status": "MARKET_SESSION_WEEKEND_NON_TRADING",
+  "timestamp": "2026-12-27T06:28:01.679301+00:00",
+  "timezone": "Asia/Kolkata"
+}
